@@ -4,6 +4,7 @@ import { MobileDashboard } from './MobileDashboard';
 import { PathGenerationForm } from '../learning/PathGenerationForm';
 import { LearningPathDisplay } from '../learning/LearningPathDisplay';
 import { SavedPathsList } from '../learning/SavedPathsList';
+import { QuizSection } from '../quiz/QuizSection';
 import { Message, MessageType } from '../ui/message';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
 import { Brain, Sparkles } from 'lucide-react';
@@ -175,25 +176,7 @@ export const Dashboard: React.FC = () => {
         );
 
       case 'quiz':
-        return (
-          <Card className="text-center py-12 gradient-card">
-            <CardHeader>
-              <div className="mx-auto w-16 h-16 bg-gradient-primary rounded-full flex items-center justify-center mb-4">
-                <Brain className="h-8 w-8 text-white" />
-              </div>
-              <CardTitle className="text-2xl">Quiz & Tutor</CardTitle>
-              <CardDescription className="text-lg">
-                Interactive quizzes and AI tutoring features are coming soon!
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <p className="text-muted-foreground">
-                We're working on bringing you personalized quizzes and an AI tutor 
-                to help reinforce your learning. Stay tuned for updates!
-              </p>
-            </CardContent>
-          </Card>
-        );
+        return <QuizSection />;
 
       default:
         return null;

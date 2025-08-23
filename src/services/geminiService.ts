@@ -75,69 +75,104 @@ const LEARNING_PATH_SCHEMA = `
 export const generateLearningPath = async (request: GeneratePathRequest): Promise<LearningPath> => {
   try {
     const model = genAI.getGenerativeModel({ 
-      model: "gemini-2.0-flash-exp",
+      model: "gemini-1.5-flash",
       generationConfig: {
-        temperature: 0.7,
-        topK: 40,
-        topP: 0.95,
+        temperature: 0.3,
+        topK: 20,
+        topP: 0.8,
         maxOutputTokens: 4096,
+        responseMimeType: "application/json",
       },
     });
 
     const prompt = `
-You are an expert learning path designer. Create a comprehensive, personalized learning path based on the following information:
+Create a comprehensive, personalized learning path based on the following information:
 
 Background: ${request.background}
 Current Skills: ${request.currentSkills}
 Learning Goal: ${request.goal}
 Timeline: ${request.timeline}
 
-Please generate a structured learning path that:
-1. Takes into account the user's current skill level and background
-2. Provides a clear progression toward their stated goal
-3. Fits within their specified timeline
-4. Includes practical, actionable learning modules
-5. Suggests high-quality, accessible resources (courses, books, articles, tutorials)
-6. Breaks down complex topics into manageable modules
+Generate a structured learning path with the following requirements:
+1. Take into account the user's current skill level and background
+2. Provide clear progression toward their stated goal  
+3. Fit within their specified timeline
+4. Include practical, actionable learning modules
+5. Suggest high-quality, accessible resources with real URLs
+6. Break down complex topics into manageable modules
+7. Make the path progressive (easier concepts first)
 
-The response MUST be valid JSON that strictly follows this schema:
-${LEARNING_PATH_SCHEMA}
+IMPORTANT: Return ONLY valid JSON following this exact structure:
+{
+  "title": "String - Overall title of the learning path",
+  "description": "String - Brief description of the path", 
+  "learning_modules": [
+    {
+      "module_title": "String - Title of the learning module",
+      "objective": "String - Learning objective for this module", 
+      "topics": ["String array - Specific topics to learn"],
+      "estimated_time_weeks": "Number - Estimated weeks for this module",
+      "resources": [
+        {
+          "name": "String - Name of the resource",
+          "link": "String - URL for the resource", 
+          "type": "String - Type of resource (course, book, article, tutorial)"
+        }
+      ]
+    }
+  ]
+}
 
-Make sure to:
-- Include realistic time estimates for each module
-- Provide diverse resource types (online courses, books, tutorials, practice projects)
-- Include real, accessible URLs for resources
-- Make the path progressive (easier concepts first, building complexity)
-- Include practical projects or exercises where applicable
-
-Return ONLY the JSON response, no additional text or formatting.
-`;
+Ensure all resources have real, accessible URLs and provide 3-5 modules maximum.`;
 
     const result = await model.generateContent(prompt);
     const response = await result.response;
-    const text = response.text();
+    let text = response.text().trim();
+
+    // Clean up the response - remove markdown formatting if present
+    if (text.startsWith('```json')) {
+      text = text.replace(/```json\n/, '').replace(/\n```$/, '');
+    } else if (text.startsWith('```')) {
+      text = text.replace(/```\n/, '').replace(/\n```$/, '');
+    }
 
     try {
       const learningPath = JSON.parse(text) as LearningPath;
       
       // Validate the response structure
       if (!learningPath.title || !learningPath.description || !learningPath.learning_modules) {
-        throw new Error('Invalid learning path structure');
+        console.error('Invalid learning path structure:', learningPath);
+        throw new Error('Invalid learning path structure returned from AI');
       }
 
-      // Add completion tracking to modules
-      learningPath.learning_modules = learningPath.learning_modules.map(module => ({
-        ...module,
-        completed: false
-      }));
+      // Validate modules structure
+      if (!Array.isArray(learningPath.learning_modules) || learningPath.learning_modules.length === 0) {
+        throw new Error('Learning modules must be a non-empty array');
+      }
+
+      // Add completion tracking to modules and validate each module
+      learningPath.learning_modules = learningPath.learning_modules.map((module, index) => {
+        if (!module.module_title || !module.objective || !Array.isArray(module.topics) || 
+            typeof module.estimated_time_weeks !== 'number' || !Array.isArray(module.resources)) {
+          throw new Error(`Invalid module structure at index ${index}`);
+        }
+        return {
+          ...module,
+          completed: false
+        };
+      });
 
       return learningPath;
     } catch (parseError) {
       console.error('Failed to parse AI response:', text);
-      throw new Error('Failed to parse learning path from AI response');
+      console.error('Parse error:', parseError);
+      throw new Error('AI returned invalid JSON format. Please try again.');
     }
   } catch (error) {
     console.error('Error generating learning path:', error);
-    throw new Error('Failed to generate learning path. Please try again.');
+    if (error instanceof Error) {
+      throw new Error(`Failed to generate learning path: ${error.message}`);
+    }
+    throw new Error('Failed to generate learning path. Please check your internet connection and try again.');
   }
 };
