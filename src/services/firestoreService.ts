@@ -67,7 +67,7 @@ export const saveLearningPath = async (userId: string, learningPath: LearningPat
 
 export const getSavedLearningPaths = async (userId: string): Promise<LearningPath[]> => {
   try {
-    let paths: LearningPath[] = [];
+    let remotePaths: LearningPath[] = [];
 
     // Try Firebase first
     try {
@@ -77,25 +77,43 @@ export const getSavedLearningPaths = async (userId: string): Promise<LearningPat
       );
       
       const querySnapshot = await getDocs(q);
-      
       querySnapshot.forEach((doc) => {
-        const data = doc.data();
-        paths.push({
+        const raw = doc.data() as any;
+        // Normalize potential legacy/alternate shapes
+        const normalized: LearningPath = {
           id: doc.id,
-          ...data,
-          createdAt: data.createdAt?.toDate() || new Date(),
-        } as LearningPath);
+          title: raw.title || raw.pathContent?.title || 'Untitled Path',
+          description: raw.description || raw.pathContent?.description || '',
+          learning_modules: Array.isArray(raw.learning_modules)
+            ? raw.learning_modules
+            : Array.isArray(raw.pathContent?.learning_modules)
+              ? raw.pathContent.learning_modules
+              : [],
+          createdAt: raw.createdAt?.toDate?.() || new Date(),
+        };
+
+        // Only include docs that have valid modules array
+        if (Array.isArray(normalized.learning_modules)) {
+          remotePaths.push(normalized);
+        }
       });
     } catch (firebaseError) {
       console.warn('Firebase load failed, using local storage:', firebaseError);
     }
 
-    // If Firebase failed or returned no results, try local storage
-    if (paths.length === 0) {
-      paths = loadFromLocalStorage(userId);
-    }
+    // Always include local storage results so they don't disappear
+    const localPaths = loadFromLocalStorage(userId);
+    const mergedById = new Map<string, LearningPath>();
+    for (const p of localPaths) mergedById.set(p.id!, p);
+    for (const p of remotePaths) mergedById.set(p.id!, p);
+    const merged = Array.from(mergedById.values());
+    merged.sort((a, b) => {
+      const aTime = (a as any).createdAt ? new Date((a as any).createdAt).getTime() : 0;
+      const bTime = (b as any).createdAt ? new Date((b as any).createdAt).getTime() : 0;
+      return bTime - aTime;
+    });
 
-    return paths;
+    return merged;
   } catch (error) {
     console.error('Error fetching learning paths:', error);
     // Fallback to local storage
@@ -109,15 +127,17 @@ export const updateLearningPath = async (
   updates: Partial<LearningPath>
 ): Promise<void> => {
   try {
-    // Try Firebase first
-    try {
-      const pathRef = doc(getLearningPathsCollection(userId), pathId);
-      await updateDoc(pathRef, {
-        ...updates,
-        updatedAt: new Date(),
-      });
-    } catch (firebaseError) {
-      console.warn('Firebase update failed, using local storage:', firebaseError);
+    // Try Firebase first (skip remote write for local-only ids)
+    if (!pathId.startsWith('local_')) {
+      try {
+        const pathRef = doc(getLearningPathsCollection(userId), pathId);
+        await updateDoc(pathRef, {
+          ...updates,
+          updatedAt: new Date(),
+        });
+      } catch (firebaseError) {
+        console.warn('Firebase update failed, using local storage:', firebaseError);
+      }
     }
 
     // Update local storage
@@ -134,12 +154,14 @@ export const updateLearningPath = async (
 
 export const deleteLearningPath = async (userId: string, pathId: string): Promise<void> => {
   try {
-    // Try Firebase first
-    try {
-      const pathRef = doc(getLearningPathsCollection(userId), pathId);
-      await deleteDoc(pathRef);
-    } catch (firebaseError) {
-      console.warn('Firebase delete failed, using local storage:', firebaseError);
+    // Try Firebase first (skip remote delete for local-only ids)
+    if (!pathId.startsWith('local_')) {
+      try {
+        const pathRef = doc(getLearningPathsCollection(userId), pathId);
+        await deleteDoc(pathRef);
+      } catch (firebaseError) {
+        console.warn('Firebase delete failed, using local storage:', firebaseError);
+      }
     }
 
     // Delete from local storage

@@ -29,6 +29,7 @@ export const Dashboard: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [loadingSavedPaths, setLoadingSavedPaths] = useState(false);
+  const [loadedFromSaved, setLoadedFromSaved] = useState(false);
   const [message, setMessage] = useState<{
     type: MessageType;
     text: string;
@@ -106,6 +107,7 @@ export const Dashboard: React.FC = () => {
   const handleLoadPath = (path: LearningPath) => {
     setCurrentPath(path);
     setActiveSection('generate');
+    setLoadedFromSaved(true);
     showMessage('info', 'Learning path loaded successfully!');
   };
 
@@ -160,6 +162,14 @@ export const Dashboard: React.FC = () => {
     if (activeSection === 'saved' && currentUser) {
       loadSavedPaths();
     }
+    // When user navigates to Generate without explicitly loading, show the form
+    if (activeSection === 'generate' && !loadedFromSaved) {
+      setCurrentPath(null);
+    }
+    // Reset the flag when leaving Generate
+    if (activeSection !== 'generate' && loadedFromSaved) {
+      setLoadedFromSaved(false);
+    }
   }, [activeSection, currentUser]);
 
   const renderContent = () => {
@@ -180,6 +190,19 @@ export const Dashboard: React.FC = () => {
                 saving={saving}
                 showSaveButton={!currentPath.id}
               />
+            )}
+            {currentPath && (
+              <div>
+                <button
+                  className="mt-2 text-sm text-blue-600 hover:underline"
+                  onClick={() => {
+                    setCurrentPath(null);
+                    setLoadedFromSaved(false);
+                  }}
+                >
+                  Start a new path
+                </button>
+              </div>
             )}
           </div>
         );
