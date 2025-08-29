@@ -2,110 +2,119 @@
 @tailwind components;
 @tailwind utilities;
 
-/* K-Learn Design System - All colors MUST be HSL */
+/* K-Learn Design System - Modern Light Education Theme */
 
 @layer base {
   :root {
-    /* Core brand colors - Professional blue/purple gradient theme */
+    /* Core brand colors - Soft, modern education theme */
     --background: 0 0% 100%;
-    --foreground: 224 71.4% 4.1%;
+    --foreground: 222 84% 4.9%;
 
     --card: 0 0% 100%;
-    --card-foreground: 224 71.4% 4.1%;
+    --card-foreground: 222 84% 4.9%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 224 71.4% 4.1%;
+    --popover-foreground: 222 84% 4.9%;
 
-    /* Primary - K-Learn brand blue */
-    --primary: 221.2 83.2% 53.3%;
-    --primary-foreground: 210 40% 98%;
-    --primary-glow: 221.2 83.2% 63.3%;
+    /* Primary - Soft blue for education */
+    --primary: 210 100% 50%;
+    --primary-foreground: 0 0% 100%;
+    --primary-glow: 210 100% 60%;
 
-    /* Secondary - Complementary purple */
-    --secondary: 262 83% 58%;
-    --secondary-foreground: 210 40% 98%;
+    /* Secondary - Warm accent */
+    --secondary: 25 95% 53%;
+    --secondary-foreground: 0 0% 100%;
 
-    /* Learning accent - Success green for completed items */
+    /* Learning accent - Success green */
     --accent: 142 76% 36%;
-    --accent-foreground: 355.7 100% 97.3%;
+    --accent-foreground: 0 0% 100%;
 
     /* UI elements */
-    --muted: 220 14.3% 95.9%;
-    --muted-foreground: 220 8.9% 46.1%;
+    --muted: 210 40% 96%;
+    --muted-foreground: 215 16% 47%;
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
 
-    --border: 220 13% 91%;
-    --input: 220 13% 91%;
-    --ring: 221.2 83.2% 53.3%;
+    --border: 214 32% 91%;
+    --input: 214 32% 91%;
+    --ring: 210 100% 50%;
 
     --radius: 0.75rem;
 
     /* Custom K-Learn tokens */
-    --gradient-primary: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--secondary)));
-    --gradient-hero: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--secondary)) 100%);
-    --gradient-card: linear-gradient(135deg, hsl(var(--primary) / 0.05), hsl(var(--secondary) / 0.05));
-    --gradient-learning: linear-gradient(90deg, hsl(var(--accent)), hsl(var(--primary)));
+    --gradient-primary: linear-gradient(135deg, hsl(210 100% 50%), hsl(25 95% 53%));
+    --gradient-hero: linear-gradient(135deg, hsl(210 100% 50%) 0%, hsl(25 95% 53%) 100%);
+    --gradient-card: linear-gradient(135deg, hsl(210 100% 50% / 0.05), hsl(25 95% 53% / 0.05));
+    --gradient-learning: linear-gradient(90deg, hsl(142 76% 36%), hsl(210 100% 50%));
+    --gradient-success: linear-gradient(90deg, hsl(142 76% 36%), hsl(158 64% 52%));
     
-    --shadow-elegant: 0 10px 40px -10px hsl(var(--primary) / 0.2);
-    --shadow-card: 0 4px 20px -2px hsl(var(--primary) / 0.1);
-    --shadow-glow: 0 0 30px hsl(var(--primary-glow) / 0.3);
+    --shadow-elegant: 0 10px 40px -10px hsl(210 100% 50% / 0.15);
+    --shadow-card: 0 4px 20px -2px hsl(210 100% 50% / 0.08);
+    --shadow-glow: 0 0 30px hsl(210 100% 60% / 0.2);
+    --shadow-soft: 0 2px 8px hsl(210 100% 50% / 0.06);
     
     --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     --transition-bounce: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
 
     /* Sidebar tokens */
-    --sidebar-background: 0 0% 98%;
-    --sidebar-foreground: 240 5.3% 26.1%;
-    --sidebar-primary: 221.2 83.2% 53.3%;
-    --sidebar-primary-foreground: 0 0% 98%;
-    --sidebar-accent: 240 4.8% 95.9%;
-    --sidebar-accent-foreground: 240 5.9% 10%;
-    --sidebar-border: 220 13% 91%;
-    --sidebar-ring: 221.2 83.2% 53.3%;
+    --sidebar-background: 210 40% 98%;
+    --sidebar-foreground: 222 84% 4.9%;
+    --sidebar-primary: 210 100% 50%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 210 40% 96%;
+    --sidebar-accent-foreground: 215 16% 47%;
+    --sidebar-border: 214 32% 91%;
+    --sidebar-ring: 210 100% 50%;
+
+    /* Education-specific colors */
+    --education-blue: 210 100% 50%;
+    --education-orange: 25 95% 53%;
+    --education-green: 142 76% 36%;
+    --education-purple: 262 83% 58%;
+    --education-yellow: 45 93% 47%;
   }
 
   .dark {
-    --background: 224 71.4% 4.1%;
+    --background: 222 84% 4.9%;
     --foreground: 210 40% 98%;
 
-    --card: 224 71.4% 4.1%;
+    --card: 222 84% 4.9%;
     --card-foreground: 210 40% 98%;
 
-    --popover: 224 71.4% 4.1%;
+    --popover: 222 84% 4.9%;
     --popover-foreground: 210 40% 98%;
 
-    --primary: 221.2 83.2% 53.3%;
-    --primary-foreground: 224 71.4% 4.1%;
-    --primary-glow: 221.2 83.2% 63.3%;
+    --primary: 210 100% 50%;
+    --primary-foreground: 222 84% 4.9%;
+    --primary-glow: 210 100% 60%;
 
-    --secondary: 262 83% 58%;
-    --secondary-foreground: 224 71.4% 4.1%;
+    --secondary: 25 95% 53%;
+    --secondary-foreground: 222 84% 4.9%;
 
     --accent: 142 76% 36%;
     --accent-foreground: 210 40% 98%;
 
-    --muted: 215 27.9% 16.9%;
-    --muted-foreground: 217.9 10.6% 64.9%;
+    --muted: 217 33% 17%;
+    --muted-foreground: 215 20% 65%;
 
-    --destructive: 0 84.2% 60.2%;
+    --destructive: 0 84% 60%;
     --destructive-foreground: 210 40% 98%;
 
-    --border: 215 27.9% 16.9%;
-    --input: 215 27.9% 16.9%;
-    --ring: 221.2 83.2% 53.3%;
+    --border: 217 33% 17%;
+    --input: 217 33% 17%;
+    --ring: 210 100% 50%;
 
-    --gradient-card: linear-gradient(135deg, hsl(var(--primary) / 0.1), hsl(var(--secondary) / 0.1));
+    --gradient-card: linear-gradient(135deg, hsl(210 100% 50% / 0.1), hsl(25 95% 53% / 0.1));
     
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 221.2 83.2% 53.3%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 221.2 83.2% 53.3%;
+    --sidebar-background: 222 84% 4.9%;
+    --sidebar-foreground: 210 40% 98%;
+    --sidebar-primary: 210 100% 50%;
+    --sidebar-primary-foreground: 222 84% 4.9%;
+    --sidebar-accent: 217 33% 17%;
+    --sidebar-accent-foreground: 215 20% 65%;
+    --sidebar-border: 217 33% 17%;
+    --sidebar-ring: 210 100% 50%;
   }
 }
 
@@ -125,13 +134,18 @@
   }
 
   @keyframes glow-pulse {
-    0%, 100% { box-shadow: 0 0 20px hsl(var(--primary) / 0.2); }
-    50% { box-shadow: 0 0 40px hsl(var(--primary) / 0.4); }
+    0%, 100% { box-shadow: 0 0 20px hsl(var(--primary) / 0.15); }
+    50% { box-shadow: 0 0 40px hsl(var(--primary) / 0.25); }
   }
 
   @keyframes float {
     0%, 100% { transform: translateY(0px); }
     50% { transform: translateY(-10px); }
+  }
+
+  @keyframes slide-in {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
   }
 
   .gradient-primary {
@@ -141,11 +155,15 @@
   .gradient-hero {
     background: var(--gradient-hero);
     background-size: 200% 200%;
-    animation: gradient-shift 6s ease infinite;
+    animation: gradient-shift 8s ease infinite;
   }
 
   .gradient-card {
     background: var(--gradient-card);
+  }
+
+  .gradient-success {
+    background: var(--gradient-success);
   }
 
   .shadow-elegant {
@@ -160,6 +178,10 @@
     box-shadow: var(--shadow-glow);
   }
 
+  .shadow-soft {
+    box-shadow: var(--shadow-soft);
+  }
+
   .glow-pulse {
     animation: glow-pulse 2s ease-in-out infinite;
   }
@@ -168,11 +190,80 @@
     animation: float 3s ease-in-out infinite;
   }
 
+  .slide-in {
+    animation: slide-in 0.5s ease-out;
+  }
+
   .transition-smooth {
     transition: var(--transition-smooth);
   }
 
   .transition-bounce {
     transition: var(--transition-bounce);
+  }
+
+  /* Education-specific utility classes */
+  .bg-education-blue { background-color: hsl(var(--education-blue)); }
+  .bg-education-orange { background-color: hsl(var(--education-orange)); }
+  .bg-education-green { background-color: hsl(var(--education-green)); }
+  .bg-education-purple { background-color: hsl(var(--education-purple)); }
+  .bg-education-yellow { background-color: hsl(var(--education-yellow)); }
+
+  .text-education-blue { color: hsl(var(--education-blue)); }
+  .text-education-orange { color: hsl(var(--education-orange)); }
+  .text-education-green { color: hsl(var(--education-green)); }
+  .text-education-purple { color: hsl(var(--education-purple)); }
+  .text-education-yellow { color: hsl(var(--education-yellow)); }
+}
+
+/* Motion Utilities */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes subtle-float {
+  0% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+  100% { transform: translateY(0); }
+}
+
+.animate-fade-up {
+  animation: fade-up 0.6s ease both;
+}
+
+.animate-fade-in {
+  animation: fade-in 0.5s ease both;
+}
+
+.hover-float:hover {
+  transform: translateY(-2px);
+  transition: transform 200ms ease;
+}
+
+.animation-delay-100 { animation-delay: 100ms; }
+.animation-delay-200 { animation-delay: 200ms; }
+.animation-delay-300 { animation-delay: 300ms; }
+.animation-delay-400 { animation-delay: 400ms; }
+.animation-delay-500 { animation-delay: 500ms; }
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up,
+  .animate-fade-in,
+  .hover-float {
+    animation: none !important;
+    transition: none !important;
   }
 }

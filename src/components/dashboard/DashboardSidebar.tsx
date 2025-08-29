@@ -8,7 +8,9 @@ import {
   Brain, 
   LogOut, 
   User,
-  GraduationCap
+  GraduationCap,
+  BarChart3,
+  Target
 } from 'lucide-react';
 
 export type DashboardSection = 'generate' | 'saved' | 'quiz';
@@ -38,28 +40,31 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
       label: 'Generate Path',
       icon: Sparkles,
       description: 'Create new learning paths',
+      color: 'text-education-blue'
     },
     {
       id: 'saved' as DashboardSection,
       label: 'Progress & Saved Paths',
       icon: FolderOpen,  
       description: 'View your learning paths',
+      color: 'text-education-green'
     },
     {
       id: 'quiz' as DashboardSection,
       label: 'Quiz & Tutor',
       icon: Brain,
-      description: 'Coming soon',
+      description: 'Test your knowledge',
+      color: 'text-education-purple'
     },
   ];
 
   return (
-    <div className="w-64 bg-card border-r h-full flex flex-col shadow-card">
+    <div className="w-64 bg-gradient-to-b from-blue-50 to-white border-r border-blue-100 h-full flex flex-col shadow-soft">
       {/* Header */}
-      <div className="p-6 border-b">
+      <div className="p-6 border-b border-blue-100">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-gradient-primary rounded-full flex items-center justify-center">
-            <GraduationCap className="h-6 w-6 text-white" />
+          <div className="w-12 h-12 bg-gradient-primary rounded-2xl flex items-center justify-center shadow-soft">
+            <GraduationCap className="h-7 w-7 text-white" />
           </div>
           <div>
             <h1 className="text-xl font-bold bg-gradient-primary bg-clip-text text-transparent">
@@ -81,24 +86,30 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
               key={item.id}
               onClick={() => onSectionChange(item.id)}
               variant={isActive ? 'default' : 'ghost'}
-              className={`w-full justify-start text-left h-auto p-3 ${
+              className={`w-full justify-start text-left h-auto p-4 rounded-xl transition-smooth ${
                 isActive 
-                  ? 'bg-primary text-primary-foreground shadow-sm' 
-                  : 'hover:bg-muted/50'
+                  ? 'bg-gradient-primary text-white shadow-soft' 
+                  : 'hover:bg-blue-50 hover:text-foreground border-0'
               }`}
             >
               <div className="flex items-center gap-3">
-                <IconComponent className={`h-5 w-5 shrink-0 ${
-                  isActive ? 'text-primary-foreground' : 'text-muted-foreground'
-                }`} />
+                <div className={`p-2 rounded-lg ${
+                  isActive 
+                    ? 'bg-white/20' 
+                    : 'bg-blue-100'
+                }`}>
+                  <IconComponent className={`h-5 w-5 ${
+                    isActive ? 'text-white' : item.color
+                  }`} />
+                </div>
                 <div className="flex-1 text-left">
                   <div className={`font-medium ${
-                    isActive ? 'text-primary-foreground' : 'text-foreground'
+                    isActive ? 'text-white' : 'text-foreground'
                   }`}>
                     {item.label}
                   </div>
                   <div className={`text-xs ${
-                    isActive ? 'text-primary-foreground/80' : 'text-muted-foreground'
+                    isActive ? 'text-white/80' : 'text-muted-foreground'
                   }`}>
                     {item.description}
                   </div>
@@ -110,16 +121,16 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
       </nav>
 
       {/* User Section */}
-      <div className="p-4 border-t">
-        <div className="flex items-center gap-3 mb-3 p-2">
-          <div className="w-8 h-8 bg-muted rounded-full flex items-center justify-center">
-            <User className="h-4 w-4 text-muted-foreground" />
+      <div className="p-4 border-t border-blue-100 bg-white/50">
+        <div className="flex items-center gap-3 mb-3 p-3 bg-white rounded-xl shadow-soft">
+          <div className="w-10 h-10 bg-gradient-primary rounded-full flex items-center justify-center">
+            <User className="h-5 w-5 text-white" />
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium truncate">
+            <p className="text-sm font-medium truncate text-foreground">
               {currentUser?.email || 'User'}
             </p>
-            <p className="text-xs text-muted-foreground">Learner</p>
+            <p className="text-xs text-muted-foreground">Active Learner</p>
           </div>
         </div>
         
@@ -127,7 +138,7 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
           onClick={handleLogout}
           variant="outline"
           size="sm"
-          className="w-full"
+          className="w-full border-blue-200 hover:bg-blue-50 hover:border-blue-300 transition-smooth"
         >
           <LogOut className="mr-2 h-4 w-4" />
           Sign Out

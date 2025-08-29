@@ -7,7 +7,7 @@ import { SavedPathsList } from '../learning/SavedPathsList';
 import { QuizSection } from '../quiz/QuizSection';
 import { Message, MessageType } from '../ui/message';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
-import { Brain, Sparkles } from 'lucide-react';
+import { Brain, Sparkles, TrendingUp, Target, BookOpen, AlertCircle } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { 
   generateLearningPath, 
@@ -34,23 +34,35 @@ export const Dashboard: React.FC = () => {
     text: string;
   } | null>(null);
 
-  // ... keep existing code (load saved paths and all handlers)
-
   const showMessage = (type: MessageType, text: string) => {
     setMessage({ type, text });
     setTimeout(() => setMessage(null), 5000);
   };
 
   const loadSavedPaths = async () => {
-    if (!currentUser) return;
+    if (!currentUser) {
+      console.log('No current user, skipping loadSavedPaths');
+      return;
+    }
     
     try {
+      console.log('Loading saved paths for user:', currentUser.uid);
       setLoadingSavedPaths(true);
       const paths = await getSavedLearningPaths(currentUser.uid);
-      setSavedPaths(paths);
+      console.log('Loaded paths:', paths);
+      
+      // Filter out invalid paths and ensure they have required properties
+      const validPaths = paths.filter(path => 
+        path && 
+        path.id && 
+        path.learning_modules && 
+        Array.isArray(path.learning_modules)
+      );
+      
+      setSavedPaths(validPaths);
     } catch (error) {
-      showMessage('error', 'Failed to load saved learning paths');
       console.error('Error loading saved paths:', error);
+      showMessage('error', 'Failed to load saved learning paths. Please try refreshing the page.');
     } finally {
       setLoadingSavedPaths(false);
     }
@@ -81,7 +93,7 @@ export const Dashboard: React.FC = () => {
       
       // Refresh saved paths if we're on that section
       if (activeSection === 'saved') {
-        loadSavedPaths();
+        await loadSavedPaths();
       }
     } catch (error) {
       showMessage('error', 'Failed to save learning path');
@@ -136,7 +148,14 @@ export const Dashboard: React.FC = () => {
     }
   };
 
-  // Load saved paths when component mounts or when switching to saved section
+  // Load saved paths when component mounts
+  useEffect(() => {
+    if (currentUser) {
+      loadSavedPaths();
+    }
+  }, [currentUser]);
+
+  // Load saved paths when switching to saved section
   useEffect(() => {
     if (activeSection === 'saved' && currentUser) {
       loadSavedPaths();
@@ -183,11 +202,74 @@ export const Dashboard: React.FC = () => {
     }
   };
 
+  const renderDashboardStats = () => {
+    const totalPaths = savedPaths.length;
+    const totalModules = savedPaths.reduce((sum, path) => {
+      if (path.learning_modules && Array.isArray(path.learning_modules)) {
+        return sum + path.learning_modules.length;
+      }
+      return sum;
+    }, 0);
+    const completedModules = savedPaths.reduce((sum, path) => {
+      if (path.learning_modules && Array.isArray(path.learning_modules)) {
+        return sum + path.learning_modules.filter(m => m.completed).length;
+      }
+      return sum;
+    }, 0);
+    const progressPercentage = totalModules > 0 ? (completedModules / totalModules) * 100 : 0;
+
+    return (
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <Card className="border-blue-100 bg-white/50 backdrop-blur-sm shadow-soft">
+          <CardContent className="p-6">
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 bg-gradient-primary rounded-xl flex items-center justify-center shadow-soft">
+                <BookOpen className="h-6 w-6 text-white" />
+              </div>
+              <div>
+                <p className="text-sm text-muted-foreground">Total Paths</p>
+                <p className="text-2xl font-bold text-foreground">{totalPaths}</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="border-blue-100 bg-white/50 backdrop-blur-sm shadow-soft">
+          <CardContent className="p-6">
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 bg-gradient-to-r from-green-500 to-blue-500 rounded-xl flex items-center justify-center shadow-soft">
+                <Target className="h-6 w-6 text-white" />
+              </div>
+              <div>
+                <p className="text-sm text-muted-foreground">Total Modules</p>
+                <p className="text-2xl font-bold text-foreground">{totalModules}</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="border-blue-100 bg-white/50 backdrop-blur-sm shadow-soft">
+          <CardContent className="p-6">
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 bg-gradient-to-r from-orange-500 to-red-500 rounded-xl flex items-center justify-center shadow-soft">
+                <TrendingUp className="h-6 w-6 text-white" />
+              </div>
+              <div>
+                <p className="text-sm text-muted-foreground">Progress</p>
+                <p className="text-2xl font-bold text-foreground">{Math.round(progressPercentage)}%</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  };
+
   const content = (
     <>
       {/* Message Banner */}
       {message && (
-        <div className="p-4 border-b lg:border-b-0 lg:mb-4">
+        <div className="p-4 border-b border-blue-100 lg:border-b-0 lg:mb-4">
           <Message
             type={message.type}
             message={message.text}
@@ -197,8 +279,12 @@ export const Dashboard: React.FC = () => {
       )}
 
       {/* Content Area */}
-      <div className="p-4 lg:p-8">
-        <div className="max-w-4xl mx-auto">
+      <div className="p-6 lg:p-8 bg-gradient-to-br from-blue-50/50 via-white to-orange-50/50 min-h-screen">
+        <div className="max-w-6xl mx-auto">
+          {/* Dashboard Stats */}
+          {activeSection === 'saved' && renderDashboardStats()}
+          
+          {/* Main Content */}
           {renderContent()}
         </div>
       </div>
@@ -218,7 +304,7 @@ export const Dashboard: React.FC = () => {
       </div>
 
       {/* Desktop Layout */}
-      <div className="hidden lg:flex min-h-screen bg-background">
+      <div className="hidden lg:flex min-h-screen bg-gradient-to-br from-blue-50 via-white to-orange-50">
         {/* Sidebar */}
         <DashboardSidebar
           activeSection={activeSection}

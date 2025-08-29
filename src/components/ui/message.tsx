@@ -15,23 +15,23 @@ interface MessageProps {
 const messageConfig = {
   success: {
     icon: CheckCircle,
-    className: 'bg-accent/10 border-accent/20 text-accent-foreground',
-    iconClassName: 'text-accent',
+    className: 'bg-green-50 border-green-200 text-green-800',
+    iconClassName: 'text-green-600',
   },
   error: {
     icon: XCircle,
-    className: 'bg-destructive/10 border-destructive/20 text-destructive-foreground',
-    iconClassName: 'text-destructive',
+    className: 'bg-red-50 border-red-200 text-red-800',
+    iconClassName: 'text-red-600',
   },
   info: {
     icon: Info,
-    className: 'bg-primary/10 border-primary/20 text-primary-foreground',
-    iconClassName: 'text-primary',
+    className: 'bg-blue-50 border-blue-200 text-blue-800',
+    iconClassName: 'text-blue-600',
   },
   warning: {
     icon: AlertTriangle,
-    className: 'bg-orange-500/10 border-orange-500/20 text-orange-600 dark:text-orange-400',
-    iconClassName: 'text-orange-500',
+    className: 'bg-orange-50 border-orange-200 text-orange-800',
+    iconClassName: 'text-orange-600',
   },
 };
 
@@ -48,7 +48,7 @@ export const Message: React.FC<MessageProps> = ({
   return (
     <div
       className={cn(
-        'flex items-start space-x-3 p-4 border rounded-lg transition-smooth',
+        'flex items-start space-x-3 p-4 border rounded-lg transition-smooth shadow-soft',
         config.className,
         className
       )}
@@ -59,13 +59,13 @@ export const Message: React.FC<MessageProps> = ({
         {title && (
           <h4 className="text-sm font-semibold mb-1">{title}</h4>
         )}
-        <p className="text-sm">{message}</p>
+        <p className="text-sm font-medium">{message}</p>
       </div>
 
       {onClose && (
         <button
           onClick={onClose}
-          className="shrink-0 p-1 hover:bg-black/5 dark:hover:bg-white/5 rounded transition-smooth"
+          className="shrink-0 p-1 hover:bg-black/10 rounded transition-smooth"
         >
           <X className="h-4 w-4" />
         </button>
